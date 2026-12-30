@@ -1,0 +1,38 @@
+{
+  "inhale": {
+    "subtitle": "subtitles.galeveil.inhale",
+    "sounds": [
+      {
+        "name": "galeveil:inhale",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "squall": {
+    "subtitle": "subtitles.galeveil.squall",
+    "sounds": [
+      {
+        "name": "galeveil:squall",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "peep": {
+    "subtitle": "subtitles.galeveil.peep",
+    "sounds": [
+      {
+        "name": "galeveil:peep",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "fade": {
+    "subtitle": "subtitles.galeveil.fade",
+    "sounds": [
+      {
+        "name": "galeveil:fade",
+        "attenuation_distance": 16
+      }
+    ]
+  }
+}

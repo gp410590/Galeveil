@@ -1,0 +1,74 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+group = 'dev.galeveil'
+version = '1.1.0'
+base.archivesName = 'Galeveil-Forge-1.20.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+if (project.hasProperty('qa')) {
+    sourceSets.main.java.srcDir 'src/testmod/java'
+    sourceSets.main.resources.srcDir 'src/testmod/resources'
+}
+if (project.hasProperty('capture')) {
+    sourceSets.main.java.srcDir 'src/capture/java'
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        configureEach {
+            workingDirectory project.file("run-${it.name}")
+            property 'forge.logging.console.level', 'info'
+            property 'forge.enabledGameTestNamespaces', 'galeveil'
+            arg '--mixin.config'
+            arg 'galeveil.mixins.json'
+            mods { galeveil { source sourceSets.main } }
+        }
+        client {
+            workingDirectory project.file(project.hasProperty('capture') ? 'run-capture' : 'run-client')
+            args '--width', '1600', '--height', '900'
+            if (project.hasProperty('movie')) property 'galeveil.movie', 'true'
+        }
+        gameTestServer {
+            if (project.hasProperty('normalQA')) property 'galeveil.normalQA', 'true'
+            if (project.hasProperty('hardQA')) property 'galeveil.hardQA', 'true'
+        }
+    }
+}
+dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.4.0' }
+// A separate, opt-in capture mod used only inside a throwaway game directory.
+if (project.hasProperty('releaseProbe')) {
+    def stageProbe = tasks.register('stageProbe', Sync) {
+        from 'src/capture/java'
+        into layout.buildDirectory.dir('staged-probe')
+        filter { line -> line.replace('modid = "galeveil"', 'modid = "galeveilprobe"') }
+    }
+    sourceSets {
+        probe {
+            java.srcDir stageProbe
+            compileClasspath += sourceSets.main.compileClasspath
+        }
+    }
+    tasks.register('probeJar', Jar) {
+        from sourceSets.probe.output
+        destinationDirectory = layout.buildDirectory.dir('qa')
+        archiveFileName = 'GaleveilProbe.jar'
+    }
+    reobf { probeJar {} }
+    tasks.named('probeJar').configure { finalizedBy 'reobfProbeJar' }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+jar {
+    manifest.attributes('MixinConfigs': 'galeveil.mixins.json', 'Implementation-Version': project.version)
+    doFirst {
+        if (project.hasProperty('qa') || project.hasProperty('capture'))
+            throw new GradleException('Do not package test builds.')
+    }
+    finalizedBy 'reobfJar'
+}
+
+

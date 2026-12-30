@@ -1,0 +1,16 @@
+.gradle/
+build/
+run-*/
+outputs/
+backups/
+.work/
+*.log
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+__pycache__/
+*.pyc
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
